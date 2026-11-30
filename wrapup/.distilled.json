@@ -1,7 +1,10 @@
 {
-  "distill_version": 2,
-  "generated_at": "2026-09-10T14:14:47Z",
+  "distill_version": 1,
+  "generated_at": "2026-11-30T21:41:21Z",
   "leakscan_ok": true,
+  "replacements_applied": 0,
   "skill": "wrapup",
-  "tree_sha256": "d569513563feed05877d2b51932fea90d721ce3ba74592c60b2a635b5e1fd22d"
+  "source_tree_sha256": "53cfaadf4479fa6ced540e65e57448adf467fabe6e7af1fbd67e4c90627172eb",
+  "style_fixes_applied": 0,
+  "tree_sha256": "53cfaadf4479fa6ced540e65e57448adf467fabe6e7af1fbd67e4c90627172eb"
 }
