@@ -173,8 +173,8 @@ and (PR mode) the description. The lenses:
    Run this Bash call with the tool's `timeout: 300000` parameter (this is the time-box, the house rule;
    macOS has NO `timeout`/`gtimeout` binary, so a shell `timeout 300` prefix would error "command not
    found" and yield an empty file that must NOT be read as a clean vote). `-c 'mcp_servers={}'`
-   disables the MCP servers in `~/.codex/config.toml` (openaiDeveloperDocs is a remote URL), a
-   read-only diff review needs none of them, and it removes a network dependency at startup.
+   disables MCP servers for this invocation. A read-only diff review needs no external tool
+   servers and can start without that network dependency.
    Map Codex severity: `[P1] → CRITICAL/must-fix`, `[P2] → MEDIUM/should-fix`.
    **Any non-review output is a FALLBACK trigger, NOT a clean vote.** If the output is a model
    error, a usage/credit limit, a "requires a newer version" message, empty, or otherwise not a

@@ -33,7 +33,7 @@ That playbook contains the complete step-by-step instructions for all 13 mandato
 8. Vault project overview sync
 9. Skill self-improvement
 10. Usage tracking
-11. Skills sync to your remote
+11. Skills sync status, with remote publication after owner approval
 12. Unpushed-work sweep across every git worktree
 13. Next-session prompt generation
 
@@ -53,9 +53,9 @@ That playbook contains the complete step-by-step instructions for all 13 mandato
     git -C "$wt" for-each-ref --format='%(refname:short) %(upstream:short) %(upstream:track)' refs/heads
   done
   ```
-  A branch with an EMPTY upstream column has never reached the remote; that is the loudest line. Publish the
-  safe ones (never force, never the trunk branch, never commits that are not yours), report the counts, and
-  hand a human anything you cannot publish safely. Never resolve it with a force-push.
+  An empty upstream column means the branch has no configured upstream. Check whether it already
+  exists on the remote and report unpublished work. Publish only approved commits on a named feature
+  branch after the owner authorizes the remote update. Leave the default branch and other work intact.
 
 - **An append writes TWO copies; editing only one breaks reconcile.**
   The store's append writes the shared copy AND the per-agent mirror. If you then revise the file, editing
@@ -94,17 +94,11 @@ That playbook contains the complete step-by-step instructions for all 13 mandato
 - Treat "finish" and equivalent end-of-session phrasing as an instruction to run `/wrapup`.
 - Do NOT confirm until all outputs are written.
 
-- **A `git push origin main` that keeps failing usually means the checkout is NOT on `main`.**
-  A long-lived repo often sits on a feature branch. `git add -A && git commit && git push` then commits onto
-  THAT branch, and `git push origin main` pushes the stale LOCAL `main` ref, which really is behind the
-  remote, so git's "your branch tip is behind its remote counterpart" is accurate but points at the wrong
-  branch, and a fetch/reset/retry loop never converges. **Check `git symbolic-ref --short HEAD` FIRST.** If it
-  is not `main`, push the commit explicitly with `git push origin HEAD:refs/heads/main`.
-  **And do NOT `git reset --hard origin/main` to "sync": that silently moves the checked-out FEATURE branch
-  off its own history** and is recoverable only through the reflog. Restore with `git branch -f main
-  <pushed-sha>` then `git reset --hard <pre-session-sha>` read out of `git reflog`.
-  Also: `git push ... | tail -3 && echo PUSHED` reports success even when the push failed, because the exit
-  code comes from `tail`. Never pipe a push through anything you then test with `&&`.
+- **Check the branch and upstream before publishing.** Read the checked-out branch with
+  `git branch --show-current` and confirm the proposed remote destination matches the approved feature
+  branch. If history diverged, inspect the refs and the reflog and report the difference. Recover a
+  known commit by creating a separate branch and leave existing refs and worktree edits intact.
+  Check the push command's own exit status before reporting a successful publish.
 
 ## Reference
 

@@ -1,7 +1,7 @@
 ---
 name: hygiene
 description: >-
-  Monthly environment hygiene sweep for this Mac (disk, vault, Claude config, packages): stale projects, orphaned files, vault drift, skill rot. ALWAYS presents findings before deleting anything. Use when: "run hygiene", "monthly cleanup", "environment audit", "disk cleanup", "clean up my machine", "vault hygiene", "first Monday". PROACTIVE on the first Monday of each month, or when the owner mentions low disk space or vault drift.
+  Read-only monthly macOS maintenance review covering disk usage, project and notes drift, agent configuration, and packages. Use when the owner asks for a hygiene sweep, disk-usage review, or environment audit. Report findings for the owner to act on.
 version: 1.1.0
 ---
 
@@ -9,21 +9,21 @@ version: 1.1.0
 
 Comprehensive hygiene for this Mac. Four scopes: **Disk**, **Vault**, **Claude**, **Packages**.
 
-**Default mode: REVIEW-ONLY.** Present findings in tiered format (Safe / Verify / Keep) with counts, sizes, and a clear summary. Wait for the owner's explicit approval before any destructive action. When deleting, use `mv ~/.Trash/<dated-folder>/` (reversible 30 days), never `rm -rf`.
+**Review only.** Present findings by tier (Safe / Verify / Keep) with counts, sizes, and a clear summary. Ask which paths are in scope. This skill inventories and reports. The owner handles cleanup separately.
 
 ## Output Targets
 
 1. **Chat**: concise tiered report (Safe to delete / Needs verification / Keep)
-2. **Vault log**: `<maintenance-log>/YYYY-MM.md` (created each run with full findings, decisions, actions taken)
+2. **Optional vault log** in a maintenance folder the owner selects. Save or append the report there only on request.
 
 ## Hard Rules (Never Skip)
 
-1. **No `rm -rf`.** Every candidate deletion moves to `~/.Trash/hygiene-YYYY-MM-DD-HHMMSS/` for 30-day reversibility.
-2. **Always ask before deleting.** Even "obvious" junk. The owner has been burned by aggressive cleanup before.
+1. **Keep the inventory read-only.** Report cleanup candidates for the owner. Leave all file moves, deletions, and application resets to the owner.
+2. **Confirm scope before inspecting.** Use only local paths the owner approves. Exclude credential stores and report metadata without private contents.
 3. **Check external dependencies before classifying any folder as deletable:**
    - `which <command>`, is it on PATH?
    - `readlink <path>`, is it the target of a symlink elsewhere?
-   - `grep -r "<path>" ~/.zshrc ~/.zshenv ~/.bashrc ~/.config/`, referenced in shell config?
+   - Check for path references in the shell startup files the owner approves. Report whether a reference exists without copying the matching line.
    - `launchctl list | grep <name>`, loaded as launchd agent?
    - Known near-miss: a directory whose NAME reads like a stale project can be an ACTIVE SDK that something on PATH resolves into. Always check PATH first.
 4. **Git remote verification.** Before proposing to delete any repo, check `git remote -v` in the repo. If no remote or remote doesn't exist on GitHub, explicitly warn that deletion = permanent data loss.
@@ -35,25 +35,16 @@ Comprehensive hygiene for this Mac. Four scopes: **Disk**, **Vault**, **Claude**
 
 ## Procedure
 
-### Step 0: Create the month's vault log
+### Step 0: Confirm local inputs
 
-```bash
-MONTH=$(date +%Y-%m)
-LOG="<HOME>/Documents/<NOTES_ROOT>/<maintenance-log>/${MONTH}.md"
-```
-
-If `$LOG` already exists (re-running same month), append a new dated section; don't overwrite.
+Ask for the project and notes directories to inspect. If the owner maintains a local project or agent registry, ask where it is. Skip registry checks when no registry has been supplied and record the gap under Needs verification. Use the month to title the report. If the owner requests a saved log, append a dated section to the existing monthly file.
 
 ### Step 1: Disk scope
 
-Find large folders and candidate-retirements.
-
-```bash
-du -sh ~/Documents/GitHub/*/ ~/projects/*/ ~/dev/*/ ~/*/ 2>/dev/null | sort -rh | head -30
-```
+Rank disk usage within the approved project and download directories. Report any inaccessible paths separately from an empty result.
 
 For each candidate folder:
-- Check against vault project registry (`<HOME>/Documents/<NOTES_ROOT>/CLAUDE.md`).
+- Check against the owner-provided project registry, when available.
 - Check `git remote -v` if it's a repo.
 - Check PATH/shell/launchd (per Hard Rules #3).
 
@@ -66,15 +57,15 @@ Also check:
 - `~/Desktop/` clutter (>10 loose files at root)
 - Xcode derived data: `du -sh ~/Library/Developer/Xcode/DerivedData/ 2>/dev/null`
 - Homebrew cache: `du -sh $(brew --cache) 2>/dev/null`
-- **Docker disk image** (frequently the single biggest hog, and easy to miss): `du -sh ~/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw 2>/dev/null`. It is a sparse file: logical size is huge, real on-disk size = `du`. `docker system prune` does NOT shrink it on disk. Reclaim by quitting Docker Desktop then deleting the raw (rebuilds empty on next launch) OR Docker Desktop -> Troubleshoot -> Clean/Purge. Check `docker ps -a` / `docker volume ls` for real data first (if the engine is down you get socket-missing errors, which means nothing is running and it is safe to reset).
+- **Docker disk image.** If Docker is in scope, report its actual disk usage and whether the daemon answered. The image may contain containers and volumes even when the daemon is stopped or unreachable. Treat an unavailable daemon as an unknown inventory and leave the image and application data intact.
 - **App container / data hogs**: `du -sh ~/Library/Containers/* ~/Library/Application\ Support/* 2>/dev/null | sort -rh | head`, container directories, browser profiles, editor caches, and messaging-app attachment stores are commonly multi-GB.
 - **Photos myth-check** (before EVER suggesting photo deletion): `du -sh ~/Pictures`. If ~0B, the Photos library is iCloud-offloaded (Optimize Mac Storage) and deleting frees NOTHING while risking the cloud copies. Always `du`-verify a category is actually local before recommending it.
 
 ### Step 2: Vault scope
 
-Run `/vault-health` (already-installed skill) first to catch drift. Then specifically:
+If a notes folder is in scope, use its existing registry format and cover the following checks. A vault-health report can supply an inventory when the owner already has one.
 
-**a) project registry freshness**, read [the agent config file](<HOME>/Documents/<NOTES_ROOT>/CLAUDE.md) project registry. For each row:
+**a) Project registry freshness.** Open the project registry the owner supplied. For each row:
 - If Local Path is `—`, skip (already legacy).
 - Otherwise, `test -d "$path"`. If path doesn't exist → registry drift, propose row update.
 
@@ -101,15 +92,15 @@ For each match, compare against the base file:
 
 ### Step 3: Claude config scope
 
-**a) Skills health**, run the Step 5 block from `/vault-health` (skills trigger audit, usage report).
+**a) Skills health.** Review the existing skills inventory for missing paths and stale triggers.
 
 **b) Stale agent memory**, any `~/.claude/projects/*/memory/*.md` with `description` pointing to retired/moved paths?
 
 **c) Plans cleanup**, `ls ~/.claude/plans/`, any plan files with status `shipped` or `abandoned` older than 60 days can be archived into `~/.claude/plans/archive/`.
 
-**d) Worktrees**, `ls -la <HOME>/Documents/<NOTES_ROOT>/.claude/worktrees/ 2>/dev/null`. Merged worktrees (branch already on main) are deletable via `git worktree remove`.
+**d) Worktrees.** For approved projects, record merged worktrees and whether they contain uncommitted work. Leave removal to the owner.
 
-**e) MCP registry**, `cat ~/.claude/settings.json` (or wherever MCPs live). Flag any MCP entries that the owner has noted as retired or unauthenticated.
+**e) MCP registry.** If the owner provides an MCP inventory, flag server names already marked retired or unauthenticated. Keep configuration values and credentials out of the review.
 
 **f) Agent-rules audit**, two checks on whatever file holds your agent's standing rules:
 
@@ -175,19 +166,9 @@ PACKAGES
 Summary: approve Safe tier? Discuss Verification tier before any action?
 ```
 
-### Step 6: On approval, execute
+### Step 6: Verify owner-reported changes
 
-For each approved delete:
-
-```bash
-TRASH="$HOME/.Trash/hygiene-$(date +%Y-%m-%d-%H%M%S)"
-mkdir -p "$TRASH"
-mv <item> "$TRASH/"
-```
-
-Record each action in the vault log under "Actions Taken" with timestamp + size freed.
-
-After execution, re-verify:
+After the owner handles any approved cleanup, record what they report and repeat the relevant read-only checks:
 - Does a canary command you know is on PATH still resolve? (proves PATH not broken)
 - Vault symlinks still resolve?
 - Git status of any touched repo still clean?
@@ -203,7 +184,7 @@ Append to `<maintenance-log>/YYYY-MM.md`:
 
 - Read the vault registry BEFORE classifying any project folder.
 - Check PATH/symlinks/launchd BEFORE classifying any root-level folder.
-- Trash, never `rm -rf`.
+- Leave cleanup operations to the owner.
 - No blanket gitignores for notes-sync conflicts.
 - Default to "Needs verification" when uncertain. "Safe" tier requires **all four** checks passed: not on PATH, not symlinked, not in shell config, not in launchd.
 - If a repo has no git remote AND contains uncommitted work, move to "Keep" tier regardless of apparent staleness.
@@ -230,8 +211,8 @@ Append to `<maintenance-log>/YYYY-MM.md`:
 - **Name-based staleness lies.** A directory named like an old iteration can hold yesterday's work. Prove it
   cheaply: list by modification time for recent writes, then checksum-overlap it against the delivered
   output. No recent writes AND no overlap means deletable; recent writes mean it is live.
-- **Split destructive-adjacent shell into separate steps.** Write a manifest first, review it, then move the
-  listed paths in a plain read-loop. And read the actual lines of any sync output before claiming a
-  difference: warnings land on stdout and inflate a line count.
-- **Root-owned items cannot be Trash-moved by an agent.** Hand a human ONE elevated move command covering all
-  of them, then verify with `ls -d` that they left.
+- **Record cleanup candidates before the owner acts.** Include the reason and what was checked for each path.
+  Read the actual lines of sync-tool output before claiming a difference. Warnings can inflate a line count.
+- **Flag root-owned items for the owner.** Report their size and location without requesting elevated access.
+
+See [Hygiene lessons](references/lessons.md) for the inventory checklist.

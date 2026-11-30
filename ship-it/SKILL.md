@@ -34,7 +34,8 @@ The loop is the easy part. The VERIFIER is what makes it safe to run unattended.
 ## The autonomous contract (what "hands-off" means here)
 
 - I gather every human-only input UP FRONT in a pre-flight (Step 0.5), then run to the end without stopping for it. You answer one batch of questions at the start, then you next see me at the finish line.
-- I do NOT ask you to confirm intermediate steps. I work until done.
+- I continue through routine local steps under the agreed scope. New external side effects,
+  irreversible operations, or requests for broader access require the owner's approval.
 - I do NOT trim the feature to dodge a hard part. If the architecture fights back, I fix the architecture or I surface it. Your locked end-state does not shrink (the house rule).
 - I do NOT fake "done". Done = the gate is green AND the live-QA loop has driven the real surface until it actually works (the house rule), not one happy-path click.
 - I only stop mid-run for a genuinely UNFORESEEABLE blocker the pre-flight could not have predicted. That is the rare exception, not the plan.
@@ -59,8 +60,13 @@ Hands-off means you answer once, at the start, then walk away. So before the loo
    - **Spend / side-effect consent:** authorization to incur paid-API or deploy cost, and consent to fire real external side effects during the live loop (a real email / Telegram send, a write to a production DB, a post to a live channel).
    - **Real inputs + target:** real test fixtures / seed data / sample files the live-QA loop needs to exercise a flow (never fabricated, the house real-data rule), and which environment the live surface runs against (which backend project / app deployment / domain / branch).
    - **Taste defaults:** any "does this look right / is this band acceptable" call (handled per step 4 below).
-2. Present the whole list at once (AskUserQuestion or a short checklist). For each item, the owner either provides it, points you at where it already lives, or says "skip / mock it". If the owner defers or mocks an input a feature genuinely needs, the live-surface check that depends on it is marked `blocked` with that reason in Step 5, never allowed to pass against the stub.
-3. **Secrets are NEVER pasted into chat.** Ask the owner to place them in the project's `.env` / keychain (or confirm they are already there), then verify PRESENCE only, never printing the value (the house rule): the key NAME exists in `.env`, or `test -n "$VAR"` passes. You enter no passwords or keys yourself; that is the owner's to do.
+2. Present the whole list at once (AskUserQuestion or a short checklist). Record which inputs are
+   ready and which the owner deferred. If the owner defers or mocks an input the feature needs,
+   mark the dependent live-surface check as `blocked` with the reason in Step 5.
+3. **Keep credential values out of the workflow.** Ask the owner to configure access through the
+   project's approved setup or confirm it is ready. Verify availability with a redacted readiness
+   check or a presence-only check on the named environment variable. Leave credential setup and
+   storage to the owner.
 4. **Taste defaults do not halt the loop later.** State the default you will use ("I will follow the existing design system", "I will target an 80% quality band"), proceed, and flag it in the final summary for the owner to override. The only taste calls that stay the owner's hard sign-offs are the AI quality band and the rollback approval (Step 4); capture the owner's preference on those here too, up front.
 5. Block here until every foreseeable input is provided, located, or explicitly deferred. THEN start the loop and do not come back until Step 7 (or a true unforeseeable blocker).
 
@@ -76,7 +82,7 @@ Loop until every check in `qa-checklist.yaml` is `passed` or provably `blocked`:
 
 1. Pick the next failing or pending check.
 2. Implement the minimal change to satisfy it (surgical, no speculative abstractions).
-3. Re-run that check plus the build as a regression gate. If the build breaks, revert just that edit (`git checkout -- <file>` or `git stash`), never `git reset --hard` (it would nuke other in-progress work).
+3. Re-run that check plus the build as a regression gate. If the build breaks, inspect the diff and reverse only your own patch. Preserve branch history and pre-existing changes.
 4. If a previously-passing check regressed, fix that before new work.
 5. Repeat.
 

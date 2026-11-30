@@ -1,7 +1,10 @@
 {
-  "distill_version": 2,
-  "generated_at": "2026-09-10T14:14:16Z",
+  "distill_version": 1,
+  "generated_at": "2026-11-30T21:41:21Z",
   "leakscan_ok": true,
+  "replacements_applied": 0,
   "skill": "ship-it",
-  "tree_sha256": "0f504560e2fbd3096da7a264ca759ea128c3df136306df4d3503b8b33158fa69"
+  "source_tree_sha256": "1b855c9bcff4fc5e32798764adfaefa677896408ed70e8fd98d1a8f0f8e65595",
+  "style_fixes_applied": 0,
+  "tree_sha256": "1b855c9bcff4fc5e32798764adfaefa677896408ed70e8fd98d1a8f0f8e65595"
 }
