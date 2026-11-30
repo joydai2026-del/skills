@@ -26,11 +26,11 @@ Comprehensive hygiene for this Mac. Four scopes: **Disk**, **Vault**, **Claude**
    - Check for path references in the shell startup files the owner approves. Report whether a reference exists without copying the matching line.
    - `launchctl list | grep <name>`, loaded as launchd agent?
    - Known near-miss: a directory whose NAME reads like a stale project can be an ACTIVE SDK that something on PATH resolves into. Always check PATH first.
-4. **Git remote verification.** Before proposing to delete any repo, check `git remote -v` in the repo. If no remote or remote doesn't exist on GitHub, explicitly warn that deletion = permanent data loss.
+4. **Repository backups.** If needed, use `git remote` to list remote names only. A retired repository qualifies as Safe only after the owner confirms a current, recoverable backup. Otherwise, mark it Needs verification and explain the risk of losing a unique copy.
 5. **No blanket gitignore rules for notes-sync conflicts.** See "notes-sync conflict triage" below.
 6. **Tiered output** (never mix tiers):
-   - **Safe to delete**: byte-identical duplicates, confirmed-retired projects with remote backup, build artifacts (node_modules/dist/target), byte-identical sync-conflict siblings.
-   - **Needs verification**: divergent dups, unfamiliar folders, large folders with unclear purpose, projects without git remote.
+   - **Safe to delete**: byte-identical duplicates, confirmed-retired projects with an owner-confirmed backup, build artifacts (node_modules/dist/target), byte-identical sync-conflict siblings.
+   - **Needs verification**: divergent dups, unfamiliar folders, large folders with unclear purpose, repositories without a confirmed backup.
    - **Keep**: active projects, SDK installs, folders referenced from PATH/shell/launchd/vault registry.
 
 ## Procedure
@@ -45,7 +45,7 @@ Rank disk usage within the approved project and download directories. Report any
 
 For each candidate folder:
 - Check against the owner-provided project registry, when available.
-- Check `git remote -v` if it's a repo.
+- For a repository, list remote names with `git remote` if useful and request backup confirmation from the owner.
 - Check PATH/shell/launchd (per Hard Rules #3).
 
 Cross-reference your own retired-projects list, if you keep one: those folders are already on the never-suggest-reviving list.

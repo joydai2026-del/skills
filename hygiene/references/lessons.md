@@ -11,7 +11,7 @@ For any folder at `~/`, `~/Documents/`, `~/projects/`, `~/dev/`:
 - [ ] `readlink <path>`, not the target of an active symlink?
 - [ ] Is the path absent from the approved shell startup files? Report the presence of references without copying the matching lines.
 - [ ] `launchctl list | grep <folder-name>`, not a launchd agent working dir?
-- [ ] `git remote -v` (if it's a repo), has a remote backup?
+- [ ] For a repository, list remote names only with `git remote`. Has the owner confirmed a current, recoverable backup?
 - [ ] Cross-ref vault project registry, not an active project?
 - [ ] Cross-reference your own retired-projects list: is it explicitly retired?
 
