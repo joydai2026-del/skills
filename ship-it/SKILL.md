@@ -148,3 +148,5 @@ When the gate is green (or only the owner-blockers remain), stop and hand over f
 ## Composes with
 
 `/success-criteria` (writes the gate) then the checklist loop (self-loop, or a continuation-enforcing loop plugin when one is enabled) then `/verify` (build gate) then `/ai-done` (AI calibration, which runs `/eval-harness`).
+
+The loop's stop condition IS the session ledger: `/agent-session-governance` keeps `SESSION-STATE.md` current between iterations, so a loop that dies (crash, compaction, handoff) resumes from the last verified checkpoint instead of restarting, and its step checks are the checklist checks.

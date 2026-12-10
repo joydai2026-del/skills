@@ -143,6 +143,7 @@ Total time: 11.2s
 
 ## Integration Points
 
+- Serves as both the per-step check and the final gate in `/agent-session-governance`: a governed session ends here, not when the agent stops typing
 - Run after a simplification pass (de-sloppify pattern)
 - Run before your ship workflow (gate the PR)
 - Run after a browser QA pass (this is the code-quality complement to it)

@@ -9,6 +9,8 @@ version: 1.0.0
 
 Post-change independent audit procedure.
 
+This is the **Final Independent Audit** node of the `/agent-session-governance` lifecycle: a governed session is done when this passes, not when the agent stops typing.
+
 ## Procedure
 
 ### Step 1: Identify Scope
