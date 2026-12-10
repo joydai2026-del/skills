@@ -78,6 +78,8 @@ could not verify as UNVERIFIED rather than asserting it.
 
 ## Gate before implementation
 
+Read the standing rules (`RULES.md` / `AGENTS.md`) and the tail of the decision log (`DECISIONS.md`) BEFORE the lenses run, so the plan is built against the current rules, not a remembered version. `/agent-session-governance` owns that read and keeps the session's execution state; the §E criteria below become its ledger's done bar.
+
 1. **Batch the genuine WHAT decisions into ONE question to the owner** (the house rule): user-facing behavior only, as yes/no or
    one-of-N. HOW decisions are yours to research and recommend, never to ask.
 2. **the house rule plan review**: 1 fresh-context Claude reviewer + 1 Codex adversarial, in parallel. Text artifacts cap at

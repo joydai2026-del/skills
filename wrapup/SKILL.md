@@ -39,6 +39,8 @@ That playbook contains the complete step-by-step instructions for all 13 mandato
 
 ## Key Rules
 
+- **Flush the session ledger first.** If the session ran under `/agent-session-governance`, fold `SESSION-STATE.md` into `DECISIONS.md` and the session log, archive the ledger, and reset it for the next session. This is where transient execution state becomes durable memory; skip it and the next session resumes from a stale pointer.
+
 - **Gotcha: the Bash working directory PERSISTS between tool calls.** Several playbook steps `cd <HOME>/Documents/<NOTES_ROOT>` (the memory dual-writes, the consolidation run). After those, you are still in the vault, so a later PROJECT-relative path silently breaks, `ls <NOTES_LINK>/` and `docs/plans/*.md` return "No such file or directory" and can look like a missing symlink or a deleted plan. Use ABSOLUTE paths for every project file after the first vault `cd`, or keep the `cd` inside the same command as the thing it serves. (Same root cause as the earlier "cwd reset put a git commit on the wrong repo" incident.)
 
 - **All outputs are mandatory**, no exceptions.
